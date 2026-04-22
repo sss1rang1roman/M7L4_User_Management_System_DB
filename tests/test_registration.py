@@ -1,4 +1,4 @@
-import pytest
+import pytest 
 import sqlite3
 import os
 from registration.registration import create_db, add_user, authenticate_user, display_users
@@ -36,7 +36,26 @@ def test_add_new_user(setup_database, connection):
     user = cursor.fetchone()
     assert user, "Пользователь должен быть добавлен в базу данных."
 
-# Возможные варианты тестов:
+def test_add_duplicate_user(setup_database):
+    add_user('duplicate', 'first@example.com', 'pass123') #логит уже есть
+    result = add_user('duplicate', 'second@example.com', 'pass456')
+    assert result == False 
+
+def test_authenticate_success(setup_database):
+    add_user('user', 'user@example.com', 'secret123') #верная аутификация
+    result = authenticate_user('user', 'secret123')
+    assert result == True  
+
+def test_authenticate_wrong_password(setup_database):
+    add_user('user', 'user@example.com', 'correctpass')
+    result = authenticate_user('user', 'wrongpass')
+    assert result == False  
+
+def test_authenticate_nonexistent_user(setup_database):
+    result = authenticate_user('user', 'anypass') #попытка входа нет в баез
+    assert result == False 
+
+
 """
 Тест добавления пользователя с существующим логином.
 Тест успешной аутентификации пользователя.
